@@ -4,7 +4,7 @@ import { useState, useCallback, useEffect } from "react";
 import type { Cliente } from "@/app/types";
 import { generateUniqueId } from "@/utils/generateUniqueId";
 import CardCliente from "./components/CardCliente";
-import ModalCadastrarCliente from "./components/ModalCadastrarCliente";
+import ModalCliente from "./components/ModalCliente";
 import { loadClientes, saveClientes } from "./clientStorage";
 import PageHeader from "@/components/ui/PageHeader";
 import EmptyState from "@/components/ui/EmptyState";
@@ -14,6 +14,7 @@ export default function ClientesPage() {
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [isMounted, setIsMounted] = useState(false);
   const [modalAberto, setModalAberto] = useState(false);
+  const [clienteSelecionado, setClienteSelecionado] = useState<Cliente | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -28,27 +29,47 @@ export default function ClientesPage() {
     saveClientes(clientes)
   }, [clientes, isMounted])
 
-
   const handleSalvarCliente = useCallback(
     (dados: Omit<Cliente, "id">) => {
       setClientes((anteriores) => {
-        const listaAtualizada = [
+        if (clienteSelecionado) {
+          return anteriores.map((cliente) => {
+            if (cliente.id === clienteSelecionado.id) {
+              return { ...cliente, ...dados };
+            }
+
+            return cliente;
+          });
+        }
+
+        return [
           {
             id: generateUniqueId(anteriores),
             ...dados,
           },
           ...anteriores,
         ];
-
-        return listaAtualizada;
       });
+
+      setClienteSelecionado(null);
     },
-    []
+    [clienteSelecionado]
   );
 
   const handleExcluirCliente = useCallback((id: number) => {
     setClientes((anteriores) => anteriores.filter((c) => c.id !== id));
   }, []);
+
+  const handleEditarCliente = useCallback(
+    (id: number) => {
+      const clienteEdit = clientes.find((c) => c.id === id);
+      if (!clienteEdit) return;
+
+      setClienteSelecionado(clienteEdit);
+      setModalAberto(true);
+    },
+    [clientes]
+  );
 
   return (
     <div className="space-y-8">
@@ -82,16 +103,18 @@ export default function ClientesPage() {
                 key={cliente.id}
                 cliente={cliente}
                 onExcluir={handleExcluirCliente}
+                onEdit={handleEditarCliente}
               />
             ))}
           </div>
         )}
       </section>
 
-      <ModalCadastrarCliente
+      <ModalCliente
         isOpen={modalAberto}
-        onClose={() => setModalAberto(false)}
+        onClose={() => { setModalAberto(false); setClienteSelecionado(null); }}
         onSave={handleSalvarCliente}
+        cliente={clienteSelecionado}
       />
     </div>
   );

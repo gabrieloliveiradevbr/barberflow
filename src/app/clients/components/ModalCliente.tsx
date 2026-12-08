@@ -7,17 +7,19 @@ import {
   type ValidacaoClienteErros,
 } from "../clientStorage";
 
-export type ModalCadastrarClienteProps = {
+export type ModalClienteProps = {
   isOpen: boolean;
+  cliente: Cliente | null;
   onClose: () => void;
   onSave: (clienteData: Omit<Cliente, "id">) => void;
 };
 
-export default function ModalCadastrarCliente({
+export default function ModalCliente({
   isOpen,
+  cliente,
   onClose,
   onSave,
-}: ModalCadastrarClienteProps) {
+}: ModalClienteProps) {
   const [nome, setNome] = useState("");
   const [telefone, setTelefone] = useState("");
   const [errors, setErrors] = useState<ValidacaoClienteErros>({});
@@ -27,6 +29,17 @@ export default function ModalCadastrarCliente({
     setTelefone("");
     setErrors({});
   }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    if (cliente) {
+      setNome(cliente.nome);
+      setTelefone(cliente.telefone);
+    } else {
+      handleReset();
+    }
+  }, [isOpen, cliente, handleReset]);
 
   const handleClose = useCallback(() => {
     handleReset();
@@ -83,10 +96,12 @@ export default function ModalCadastrarCliente({
               id="modal-cliente-titulo"
               className="text-xl font-bold tracking-tight text-white"
             >
-              Novo Cliente
+              {cliente ? "Editar Cliente" : "Novo Cliente"}
             </h2>
             <p className="mt-1 text-sm text-slate-400">
-              Cadastre um novo cliente para sua barbearia.
+              {cliente
+                ? "Atualize os dados deste cliente."
+                : "Cadastre um novo cliente para sua barbearia."}
             </p>
           </div>
 
@@ -197,7 +212,7 @@ export default function ModalCadastrarCliente({
               type="submit"
               className="rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-5 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-amber-500/20 transition hover:from-amber-400 hover:to-amber-500 active:scale-[0.98]"
             >
-              Cadastrar Cliente
+              {cliente ? "Salvar Alterações" : "Cadastrar Cliente"}
             </button>
           </div>
         </form>
