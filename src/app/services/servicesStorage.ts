@@ -90,20 +90,6 @@ export function saveServicos(servicos: Servico[]): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(servicos));
 }
 
-/**
- * Gera um ID numérico garantidamente único considerando os serviços já cadastrados.
- */
-export function generateUniqueId(servicosExistentes: Servico[]): number {
-  let candidate = Date.now();
-  const ids = new Set(servicosExistentes.map((s) => s.id));
-
-  while (ids.has(candidate)) {
-    candidate += 1;
-  }
-
-  return candidate;
-}
-
 export type ValidacaoServicoErros = {
   nome?: string;
   preco?: string;

@@ -1,90 +1,92 @@
 "use client";
 
-import { useState, useCallback } from "react";
-import type { Cliente } from "../types";
-import { generateUniqueClientID } from "./clientStorage";
+import { useState, useCallback, useEffect } from "react";
+import type { Cliente } from "@/app/types";
+import { generateUniqueId } from "@/utils/generateUniqueId";
+import CardCliente from "./components/CardCliente";
 import ModalCadastrarCliente from "./components/ModalCadastrarCliente";
+import { loadClientes, saveClientes } from "./clientStorage";
+import PageHeader from "@/components/ui/PageHeader";
+import EmptyState from "@/components/ui/EmptyState";
+import CardGridSkeleton from "@/components/ui/CardGridSkeleton";
 
 export default function ClientesPage() {
   const [clientes, setClientes] = useState<Cliente[]>([]);
+  const [isMounted, setIsMounted] = useState(false);
   const [modalAberto, setModalAberto] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setClientes(loadClientes())
+      setIsMounted(true)
+    }, 0)
+    return () => clearTimeout(timer)
+  }, [])
+
+  useEffect(() => {
+    if (!isMounted) return;
+    saveClientes(clientes)
+  }, [clientes, isMounted])
+
 
   const handleSalvarCliente = useCallback(
     (dados: Omit<Cliente, "id">) => {
-      setClientes((anteriores) => [
-        {
-          id: generateUniqueClientID(anteriores),
-          ...dados,
-        },
-        ...anteriores,
-      ]);
+      setClientes((anteriores) => {
+        const listaAtualizada = [
+          {
+            id: generateUniqueId(anteriores),
+            ...dados,
+          },
+          ...anteriores,
+        ];
+
+        return listaAtualizada;
+      });
     },
     []
   );
 
+  const handleExcluirCliente = useCallback((id: number) => {
+    setClientes((anteriores) => anteriores.filter((c) => c.id !== id));
+  }, []);
+
   return (
     <div className="space-y-8">
-      {/* Cabeçalho da Página */}
-      <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-800/80">
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-              Clientes
-            </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-800/80 text-amber-300 border border-slate-700/50">
-              {clientes.length} {clientes.length === 1 ? "cliente" : "clientes"}
-            </span>
-          </div>
-          <p className="text-sm text-slate-400 mt-1">
-            Gerencie os clientes da sua barbearia
-          </p>
-        </div>
-
-        {/* Botão de Cliente */}
-        <div className="flex items-center">
-          <button
-            type="button"
-            onClick={() => setModalAberto(true)}
-            className="inline-flex items-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-sm font-semibold px-4 sm:px-5 py-2.5 rounded-xl shadow-lg shadow-amber-500/20 hover:shadow-amber-500/30 active:scale-95 transition-all duration-200 cursor-pointer"
-          >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2.5}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M12 4v16m8-8H4"
-              />
-            </svg>
-            <span>Cadastrar Cliente</span>
-          </button>
-        </div>
-      </header>
+      <PageHeader
+        title="Clientes"
+        subtitle="Gerencie os clientes da sua barbearia"
+        badgeText={
+          isMounted
+            ? `${clientes.length} ${clientes.length === 1 ? "cliente" : "clientes"}`
+            : undefined
+        }
+        buttonLabel="Novo Cliente"
+        onAction={() => setModalAberto(true)}
+      />
 
       {/* Área Principal de Conteúdo */}
-      <main>
-        {clientes.length === 0 ? (
-          <p className="text-sm text-slate-400">
-            Nenhum cliente cadastrado ainda.
-          </p>
+      <section>
+        {!isMounted ? (
+          <CardGridSkeleton count={3} heightClass="h-24" />
+        ) : clientes.length === 0 ? (
+          <EmptyState
+            title="Nenhum cliente cadastrado"
+            description="Adicione seu primeiro cliente para agilizar os agendamentos da barbearia."
+            actionLabel="+ Cadastrar primeiro cliente"
+            onAction={() => setModalAberto(true)}
+          />
         ) : (
-          <ul className="space-y-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {clientes.map((cliente) => (
-              <li
+              <CardCliente
                 key={cliente.id}
-                className="rounded-xl border border-slate-800 bg-[#0D131F] px-4 py-3 text-sm text-slate-200 flex items-center justify-between"
-              >
-                <span className="font-medium text-white">{cliente.nome}</span>
-                <span className="text-slate-400">{cliente.telefone}</span>
-              </li>
+                cliente={cliente}
+                onExcluir={handleExcluirCliente}
+              />
             ))}
-          </ul>
+          </div>
         )}
-      </main>
+      </section>
 
       <ModalCadastrarCliente
         isOpen={modalAberto}

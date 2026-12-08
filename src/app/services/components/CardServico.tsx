@@ -1,7 +1,7 @@
 "use client";
 
-import type { Servico } from "../../types";
-import { formatCurrencyBRL } from "../../../utils/formatters";
+import type { Servico } from "@/app/types";
+import { formatCurrencyBRL } from "@/utils/formatters";
 
 export type CardServicoProps = {
   servico: Servico;
@@ -63,7 +63,7 @@ export default function CardServico({ servico, onExcluir }: CardServicoProps) {
           type="button"
           onClick={() => onExcluir(servico.id, servico.nome_servico)}
           aria-label={`Excluir serviço ${servico.nome_servico}`}
-          className="rounded-xl border border-slate-800 bg-slate-900/60 p-2 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 hover:border-rose-500/20 transition-all focus:outline-none focus:ring-2 focus:ring-rose-500/20"
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-slate-800 bg-slate-900/60 p-2 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 hover:border-rose-500/20 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40"
         >
           <svg
             className="w-4 h-4"
@@ -83,7 +83,7 @@ export default function CardServico({ servico, onExcluir }: CardServicoProps) {
 
       {/* Rodapé do Card com Preço */}
       <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between">
-        <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">
+        <span className="text-xs font-medium text-slate-400 uppercase tracking-wider">
           Valor
         </span>
         <span className="text-xl font-extrabold tracking-tight text-amber-400">

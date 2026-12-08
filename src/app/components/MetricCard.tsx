@@ -1,4 +1,8 @@
-import type { MetricCardProps } from "../types";
+export type MetricCardProps = {
+  title: string;
+  value: number | string;
+  color: "cyan" | "amber" | "white" | "red" | "green";
+};
 
 const colorStyles = {
   cyan: {
@@ -62,9 +66,7 @@ export default function MetricCard({ title, value, color }: MetricCardProps) {
   const current = colorStyles[color] || colorStyles.white;
 
   return (
-    <div
-      className={`group relative bg-[#0D131F]/90 border border-slate-800/80 hover:border-slate-700/90 rounded-2xl p-5 shadow-lg shadow-black/20 hover:-translate-y-0.5 transition-all duration-200 overflow-hidden ${current.glow}`}
-    >
+    <div className="relative bg-[#0D131F]/90 border border-slate-800/80 rounded-2xl p-5 shadow-lg shadow-black/20 overflow-hidden">
       <div className="flex items-center justify-between">
         <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">
           {title}
@@ -75,9 +77,9 @@ export default function MetricCard({ title, value, color }: MetricCardProps) {
       </div>
 
       <div className="mt-3 flex items-baseline gap-2">
-        <h3 className={`text-3xl font-extrabold tracking-tight ${current.text}`}>
+        <p className="text-3xl font-extrabold tracking-tight text-slate-50 tabular-nums">
           {value}
-        </h3>
+        </p>
       </div>
     </div>
   );

@@ -1,52 +1,17 @@
 "use client";
 
 import { useEffect, useState, useCallback, type FormEvent } from "react";
-import type { Cliente } from "../../types";
+import type { Cliente } from "@/app/types";
+import {
+  validateClienteInput,
+  type ValidacaoClienteErros,
+} from "../clientStorage";
 
 export type ModalCadastrarClienteProps = {
   isOpen: boolean;
   onClose: () => void;
   onSave: (clienteData: Omit<Cliente, "id">) => void;
 };
-
-type ValidacaoClienteErros = {
-  nome?: string;
-  telefone?: string;
-};
-
-function validateClienteInput(
-  nome: string,
-  telefone: string
-): {
-  isValid: boolean;
-  errors: ValidacaoClienteErros;
-  dadosValidados?: Omit<Cliente, "id">;
-} {
-  const errors: ValidacaoClienteErros = {};
-  const nomeTrimmed = nome.trim();
-  const telefoneDigits = telefone.replace(/\D/g, "");
-
-  if (nomeTrimmed.length < 2) {
-    errors.nome = "O nome do cliente deve ter pelo menos 2 caracteres.";
-  }
-
-  if (telefoneDigits.length < 10 || telefoneDigits.length > 11) {
-    errors.telefone = "Informe um telefone válido com DDD (10 ou 11 dígitos).";
-  }
-
-  const isValid = Object.keys(errors).length === 0;
-
-  return {
-    isValid,
-    errors,
-    dadosValidados: isValid
-      ? {
-          nome: nomeTrimmed,
-          telefone: telefoneDigits,
-        }
-      : undefined,
-  };
-}
 
 export default function ModalCadastrarCliente({
   isOpen,

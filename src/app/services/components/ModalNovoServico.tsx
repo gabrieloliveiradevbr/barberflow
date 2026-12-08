@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback, type FormEvent } from "react";
-import type { Servico } from "../../types";
+import type { Servico } from "@/app/types";
 import {
   validateServicoInput,
   type ValidacaoServicoErros,

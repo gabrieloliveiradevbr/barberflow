@@ -14,7 +14,7 @@ import ModalButton from "./components/ModalButton";
 import CardAgendamento from "./components/CardAgendamento";
 import ModalNovoAgendamento, {
   type NovoAgendamentoData,
-} from "./components/modal/ModalNovoAgendamento";
+} from "./components/ModalNovoAgendamento";
 
 const FILTROS_DISPONIVEIS: FiltroStatus[] = [
   "TODOS",
@@ -130,7 +130,7 @@ export default function Home() {
               key={tipo}
               tipo={tipo}
               active={filtro === tipo}
-              quandoFiltrar={() => setFiltro(tipo)}
+              onFilter={() => setFiltro(tipo)}
             />
           ))}
         </div>
@@ -138,7 +138,7 @@ export default function Home() {
         <div className="flex sm:justify-end">
           <ModalButton
             tipo="Novo Agendamento"
-            abrirModal={() => setModalAberto((aberto) => !aberto)}
+            onClick={() => setModalAberto((aberto) => !aberto)}
           />
         </div>
       </div>
@@ -147,9 +147,9 @@ export default function Home() {
       <div className="space-y-4 pt-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <h3 className="text-xl font-bold tracking-tight text-white">
+            <h2 className="text-xl font-bold tracking-tight text-white">
               Agendamentos de Hoje
-            </h3>
+            </h2>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700/50">
               {agendamentosFiltrados.length}
             </span>
@@ -170,10 +170,10 @@ export default function Home() {
                   />
                 </svg>
               </div>
-              <h4 className="text-sm font-semibold text-slate-200">
+              <h3 className="text-sm font-semibold text-slate-200">
                 Nenhum agendamento encontrado
-              </h4>
-              <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+              </h3>
+              <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
                 Não existem agendamentos para o filtro &quot;{filtro}&quot;. Escolha outro filtro acima.
               </p>
             </div>

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import type { Cliente, Servico } from "../../types";
-import { formatCurrencyBRL } from "../../../utils/formatters";
+import { useState, useEffect, useCallback, type FormEvent } from "react";
+import type { Cliente, Servico } from "../types";
+import { formatCurrencyBRL } from "../../utils/formatters";
 
 export const HORARIOS_DISPONIVEIS = [
   "08:00", "08:30",
@@ -52,6 +52,34 @@ export default function ModalNovoAgendamento({
     horario?: string;
   }>({});
 
+  // Limpa os dados do formulário
+  const handleReset = useCallback(() => {
+    setClienteId("");
+    setServicoId("");
+    setData("");
+    setHorario("");
+    setErrors({});
+  }, []);
+
+  const handleClose = useCallback(() => {
+    handleReset();
+    onClose();
+  }, [handleReset, onClose]);
+
+  // Fecha ao pressionar ESC
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        handleClose();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, handleClose]);
+
   if (!isOpen) {
     return null;
   }
@@ -66,20 +94,6 @@ export default function ModalNovoAgendamento({
   const valorFormatado = servicoSelecionado
     ? formatCurrencyBRL(servicoSelecionado.preco)
     : "R$ 0,00";
-
-  // Limpa os dados do formulário
-  const handleReset = () => {
-    setClienteId("");
-    setServicoId("");
-    setData("");
-    setHorario("");
-    setErrors({});
-  };
-
-  const handleClose = () => {
-    handleReset();
-    onClose();
-  };
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
